@@ -1,0 +1,6 @@
+# Dữ liệu công việc của nhóm (hồ sơ, file gốc, kết quả) không đưa lên Git
+du_an/
+__pycache__/
+*.pyc
+bieu_mau/
+zalo/config.json
