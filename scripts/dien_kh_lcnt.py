@@ -52,6 +52,7 @@ KHOAN = {
     "td_dt": r"tham dinh du toan xay dung",
     "td_pccc": r"phong chay va chua chay",
     "vsmt": r"ve sinh moi truong",
+    "phi_mt": r"^phi (bao ve )?moi truong",
     "kiem_toan": r"kiem toan doc lap",
     "tt_qt": r"tham tra, phe duyet quyet toan|tham tra phe duyet quyet toan",
     "ngung_dien": r"ngung va cap dien",
@@ -103,7 +104,7 @@ def main():
     if v is None:
         print(json.dumps({"ok": False, "loi": "Không có sheet 'Tổng mức đầu tư'"}, ensure_ascii=False))
         sys.exit(3)
-    thieu = [k for k in KHOAN if k not in v]
+    thieu = [k for k in KHOAN if k not in v and k != "phi_mt"]
     g = lambda k: round(v.get(k, 0.0))  # số nguyên như biểu mẫu
     tl1 = v.get("dp_kl_tl") or 0.0
     tl2 = v.get("dp_tg_tl") or 0.0
@@ -118,6 +119,8 @@ def main():
         "E34": g("kiem_toan"), "E36": g("tdinh_hsmqt"), "E38": g("bh"),
     }
     l27_parts = [g("xd"), g("tb"), g("tn_coc"), g("ngung_dien"), g("nt_dien"), g("tn_dien"), g("vsmt")]
+    if g("phi_mt"):  # quy tắc 11/12/2026: phí môi trường luôn cộng vào gói 01
+        l27_parts.append(g("phi_mt"))
     cong_thuc = {
         "L27": "+".join(map(str, l27_parts)),
         "E28": f"L27*(1+{fmt(tl1)})",  # quy tắc 11/12: gói 01 không cộng dự phòng trượt giá
@@ -165,7 +168,7 @@ def main():
     for ref, x in nhap.items():
         xml = dat(xml, ref, val=x)
     # D28: gói 01 chỉ cộng dự phòng khối lượng, không cộng dự phòng trượt giá (quy tắc 11/12/2026)
-    d28 = ("CP Thi công xây dựng, chi phí thiết bị, CP TN đầu cọc, CPTN điện, CP ngừng và cấp điện trở lại, "
+    d28 = ("CP Thi công xây dựng" + (" công trình (gồm phí môi trường)" if g("phi_mt") else "") + ", chi phí thiết bị, CP TN đầu cọc, CPTN điện, CP ngừng và cấp điện trở lại, "
            "CP nghiệm thu đóng điện, CP vệ sinh MT đô  thị (Tại thành phố - trong đô thị) "
            f"(đã bao gồm {fmt(round(tl1 * 100, 4)).replace('.', ',')}% chi phí dự phòng phát sinh)")
     m28 = re.search(r'<c r="D28"([^>]*?)(/>|>(.*?)</c>)', xml, re.S)

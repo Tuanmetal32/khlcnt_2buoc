@@ -28,7 +28,7 @@ Tài liệu ghi quy trình và quy tắc chung. Không chứa file biểu mẫu,
 - Số nhập vào biểu mẫu là giá trị đã làm tròn theo đồng, hoặc công thức cộng các hằng số. Không liên kết ô sang file khác.
 - Gói 01: không cộng dự phòng trượt giá vào giá gói thầu. Giữ dự phòng khối lượng 5%.
 - Các khoản thuộc nhóm tư vấn và nhóm thẩm định không được lẫn với nhau khi cộng.
-- Nếu phí môi trường được cộng vào gói 01 thì ghi thêm vào tên gói, ví dụ "Thi công xây dựng công trình (gồm phí môi trường)". Không có thì giữ nguyên tên.
+- Phí môi trường (nếu TMĐT có) luôn cộng vào gói 01, vào phần gốc trước khi nhân dự phòng khối lượng; không để ở Phần II. Tên gói ghi thêm "(gồm phí môi trường)", ví dụ "Thi công xây dựng công trình (gồm phí môi trường)". Dự án không có phí môi trường thì giữ nguyên tên.
 - Mỗi khi thay đổi quy tắc cộng, cập nhật mục này và ghi lý do trong thông điệp commit.
 
 ## 4. Lưu trữ và đẩy lên GitHub
