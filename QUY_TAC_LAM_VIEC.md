@@ -21,6 +21,8 @@ Tài liệu ghi quy trình và quy tắc chung. Không chứa file biểu mẫu,
 - Không định dạng lại file mẫu.
 - Mỗi dự án mới tạo bản sao biểu mẫu trong thư mục dự án, gồm ba file: KH LCNT (file đầu vào chuẩn bị), TTr KHLCNT và QĐ phê duyệt KHLCNT.
 - Bỏ qua các sheet ẩn của file TMĐT, trừ khi người dùng yêu cầu khác.
+- Bảng trong Tờ trình và Quyết định không để dòng trống: xoá các dòng không có dữ liệu và dòng gói thầu "(không có gói thầu này)" bằng `scripts/xoa_dong_trong.py`, giữ nguyên định dạng.
+- Đặt tên file: bản trả lần đầu không có hậu tố fix; chỉ các lần sửa sau mới thêm `fix01`, `fix02`... Không ghi đè bản cũ.
 
 ## 3. Quy tắc cộng số liệu từ TMĐT
 

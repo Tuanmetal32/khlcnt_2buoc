@@ -208,6 +208,8 @@ function systemPrompt(m) {
     `QUY TRÌNH TẠO/SỬA VĂN BẢN WORD (giữ định dạng biểu mẫu): đọc biểu mẫu bằng soffice --headless --convert-to txt:Text --outdir "${dir}/02. Lam viec" "<file.docx>", rồi viết file JSON các cặp thay thế [["chữ cũ","chữ mới"],...] vào "02. Lam viec/" và chạy ${PY} ${REPO}/scripts/thay_chu.py "<nguồn.docx>" "<đích.docx>" "<thay.json>" (chữ cũ nằm trọn trong một đoạn; script in số lần thay, cặp nào 0 lần thì kiểm tra lại). Nguồn là biểu mẫu (lần đầu) hoặc bản mới nhất (khi sửa). Kiểm tra lại bằng cách chuyển sang txt và đọc.`,
     `QUY TẮC GIÁ GÓI 01 (từ 11/12/2026): giá gói thầu số 01 (thi công) = chi phí xây dựng + thiết bị + các chi phí đi kèm thi công, nhân (1 + tỷ lệ dự phòng khối lượng phát sinh); KHÔNG cộng dự phòng trượt giá. Phần dự phòng còn lại (E25) nhận phần chênh.`,
     `PHÍ MÔI TRƯỜNG (từ 11/12/2026): phí môi trường (nếu TMĐT có) LUÔN cộng vào giá gói thầu số 01 (cộng vào phần gốc trước khi nhân dự phòng khối lượng), không để ở Phần II, và tên gói ghi thêm "(gồm phí môi trường)", ví dụ "Thi công xây dựng công trình (gồm phí môi trường)" (cả ô D28 của KH LCNT và tên gói trong Tờ trình/Quyết định). Dự án không có phí môi trường thì giữ nguyên tên.`,
+    `BẢNG KHÔNG ĐỂ DÒNG TRỐNG: sau khi tạo/sửa Tờ trình, Quyết định, luôn chạy ${PY} ${REPO}/scripts/xoa_dong_trong.py "<file vừa tạo>" "<file cuối>" để xoá các dòng bảng không có dữ liệu và dòng gói "(không có gói thầu này)" (giữ nguyên định dạng); gửi file cuối. Nếu cần tên trung gian thì để trong "02. Lam viec".`,
+    `ĐẶT TÊN FILE: bản trả lần đầu KHÔNG có hậu tố fix (Ke hoach LCNT.xlsx, To trinh KHLCNT.docx, QD phe duyet KHLCNT.docx); chỉ các lần sửa sau mới thêm fix01, fix02... Không bao giờ ghi đè.`,
     `SỐ TỜ TRÌNH / SỐ QUYẾT ĐỊNH: mặc định để trống. Bất cứ lúc nào thành viên nhắn số tờ trình, số quyết định (hoặc ngày ký), tạo bản fixNN của file Tờ trình/Quyết định mới nhất, điền số đó vào đúng chỗ (và mọi chỗ khác dẫn chiếu tới số đó, ví dụ Quyết định căn cứ Tờ trình số ...), rồi gửi lại.`,
     `Biểu mẫu chuẩn của nhóm ở ${REPO}/bieu_mau/ (Ke hoach LCNT.xlsx, To trinh KHLCNT.docx, QD phe duyet KHLCNT.docx), chỉ đọc.`,
     `GỬI FILE VÀO NHÓM: cuối câu trả lời, mỗi file cần gửi một dòng riêng dạng: GUI_FILE: 03. Ket qua/<tên file> (đường dẫn tương đối trong thư mục công việc).`,
@@ -222,7 +224,7 @@ function askClaude(m, prompt) {
   const dir = `${DU_AN}/${m.folder}`;
   const allow = [`Edit(/${dir}/02. Lam viec/**)`, `Write(/${dir}/02. Lam viec/**)`, `Edit(/${dir}/03. Ket qua/**)`, `Write(/${dir}/03. Ket qua/**)`,
     "Bash(soffice --headless --convert-to:*)", "Bash(ls:*)", "WebSearch", "WebFetch",
-    `Bash(${PY} ${REPO}/scripts/sua_o.py:*)`, `Bash(${PY} ${REPO}/scripts/thay_chu.py:*)`, `Bash(${PY} ${REPO}/scripts/dien_kh_lcnt.py:*)`, `Bash(${PY} ${REPO}/scripts/doc_o.py:*)`];
+    `Bash(${PY} ${REPO}/scripts/sua_o.py:*)`, `Bash(${PY} ${REPO}/scripts/thay_chu.py:*)`, `Bash(${PY} ${REPO}/scripts/dien_kh_lcnt.py:*)`, `Bash(${PY} ${REPO}/scripts/doc_o.py:*)`, `Bash(${PY} ${REPO}/scripts/xoa_dong_trong.py:*)`];
   const deny = [`Edit(/${dir}/01. Goc/**)`, `Write(/${dir}/01. Goc/**)`, `Edit(/${REPO}/zalo/**)`, `Write(/${REPO}/zalo/**)`, `Edit(/${dir}/du_an.json)`, `Write(/${dir}/du_an.json)`,
     "Bash(*..*)", "Bash(*~*)", "Bash(*credentials*)", "Bash(*.ssh*)", "Bash(*.env*)", "Bash(*;*)", "Bash(*&&*)", "Bash(*|*)", "Bash(*`*)", "Bash(*$(*)"];
   return new Promise((resolve) => {
