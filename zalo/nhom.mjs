@@ -407,12 +407,28 @@ export async function handleKhlcnt(api, msg) {
   log("YEU CAU", st.active, nguoi, text.slice(0, 80));
   const folder = st.active;
   const mb = meta(folder).buoc;
+  // Sau khi duyệt KH LCNT: chờ số ngày thi công (dùng cho số ngày thi công và số ngày giám sát)
+  if (mb?.choSoNgay) {
+    const so = text.replace(/[.,](?=\d{3})/g, "").match(/\d+/);
+    if (!so) { await say(api, "🔢 Bạn nhắn giúp số ngày thi công dự kiến (ví dụ: 360) để Claude soạn Tờ trình và Quyết định nhé."); return true; }
+    const m6 = meta(folder); m6.soNgayThiCong = Number(so[0]); m6.buoc.choSoNgay = false; saveMeta(folder, m6);
+    const nb = BUOC.van_ban;
+    await say(api, `👍 Thời gian thi công ${so[0]} ngày (giám sát cũng ${so[0]} ngày). Bắt đầu soạn ${nb.ten} 📝`);
+    const prompt = `[${nguoi}]: Số ngày thi công dự kiến: ${so[0]} ngày (điền vào số ngày thi công của gói thi công và số ngày giám sát của gói giám sát). KH LCNT đã duyệt: ${[].concat(mb.file).join(", ")}. BƯỚC TIẾP: ${nb.lam} Biểu mẫu (chỉ đọc): ${[].concat(nb.mau).map((x) => REPO + "/bieu_mau/" + x).join(" ; ")}. Làm theo QUY TRÌNH TẠO/SỬA VĂN BẢN WORD. Gửi mỗi file kết quả một dòng GUI_FILE. Câu trả lời chỉ 1-2 dòng tóm tắt, kèm điểm còn thiếu thông tin nếu có.`;
+    enqueue(() => work(api, folder, nguoi, `Soạn ${nb.ten} (${so[0]} ngày)`, false, { prompt, buoc: "van_ban" }));
+    return true;
+  }
   if (mb?.choDuyet) {
     const b = BUOC[mb.ten];
     if (laOK(text)) {
       const m5 = meta(folder); m5.buoc.choDuyet = false; m5.buoc.duyet = { nguoi, t: now() }; saveMeta(folder, m5);
       if (!b.tiep) { await say(api, `🎉 ${nguoi} đã duyệt Tờ trình và Quyết định phê duyệt KHLCNT. Tạm kết thúc phiên này 👏 Gõ /folder để lấy toàn bộ file, /moi <tên việc> để bắt đầu phiên mới.`); return true; }
       const nb = BUOC[b.tiep];
+      if (mb.ten === "kh_lcnt") { // hỏi số ngày thi công trước khi soạn văn bản
+        const m7 = meta(folder); m7.buoc.choSoNgay = true; saveMeta(folder, m7);
+        await say(api, `👍 ${nguoi} đã duyệt ${b.ten}. 🔢 Dự án dự kiến thi công bao nhiêu ngày? (số này dùng cho số ngày thi công và số ngày giám sát)`);
+        return true;
+      }
       await say(api, `👍 ${nguoi} đã duyệt ${b.ten}. Bắt đầu bước tiếp: ${nb.ten} 📝`);
       const prompt = `[${nguoi}]: OK, đã duyệt ${b.ten} (file đã duyệt: ${[].concat(mb.file).join(", ")}). BƯỚC TIẾP: ${nb.lam} Biểu mẫu (chỉ đọc): ${[].concat(nb.mau).map((x) => REPO + "/bieu_mau/" + x).join(" ; ")}. Làm theo QUY TRÌNH TẠO/SỬA VĂN BẢN WORD. Gửi mỗi file kết quả một dòng GUI_FILE. Câu trả lời chỉ 1-2 dòng tóm tắt, kèm điểm còn thiếu thông tin nếu có.`;
       enqueue(() => work(api, folder, nguoi, `OK ${b.ten} → ${nb.ten}`, false, { prompt, buoc: b.tiep }));
