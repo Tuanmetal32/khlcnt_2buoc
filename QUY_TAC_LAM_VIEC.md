@@ -36,3 +36,8 @@ Tài liệu ghi quy trình và quy tắc chung. Không chứa file biểu mẫu,
 - File dự án (biểu mẫu, TMĐT, kết quả) không đưa lên Git. Thư mục `du_an/` và `bieu_mau/` đã được loại trừ trong `.gitignore`.
 - Commit có thông điệp rõ nghĩa, ghi việc đã làm bằng tiếng Việt.
 - Trước khi đưa lên, kiểm tra không có tên người, số điện thoại, ID nhóm Zalo, đường dẫn cá nhân hoặc số liệu cụ thể của dự án.
+
+## 5. Xưng hô trong nhóm Zalo
+
+- Bot xưng "em", gọi mọi người là "các chị"; gọi riêng một người là "chị <tên>".
+- Giọng vui vẻ, lễ phép, ngắn gọn, có emoji; áp dụng cho mọi tin nhắn trong nhóm (tin cố định của bot và câu trả lời của Claude).
