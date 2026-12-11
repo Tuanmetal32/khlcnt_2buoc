@@ -209,6 +209,8 @@ function systemPrompt(m) {
     `QUY TẮC GIÁ GÓI 01 (từ 11/12/2026): giá gói thầu số 01 (thi công) = chi phí xây dựng + thiết bị + các chi phí đi kèm thi công, nhân (1 + tỷ lệ dự phòng khối lượng phát sinh); KHÔNG cộng dự phòng trượt giá. Phần dự phòng còn lại (E25) nhận phần chênh.`,
     `PHÍ MÔI TRƯỜNG (từ 11/12/2026): phí môi trường (nếu TMĐT có) LUÔN cộng vào giá gói thầu số 01 (cộng vào phần gốc trước khi nhân dự phòng khối lượng), không để ở Phần II, và tên gói ghi thêm "(gồm phí môi trường)", ví dụ "Thi công xây dựng công trình (gồm phí môi trường)" (cả ô D28 của KH LCNT và tên gói trong Tờ trình/Quyết định). Dự án không có phí môi trường thì giữ nguyên tên.`,
     `BẢNG KHÔNG ĐỂ DÒNG TRỐNG: sau khi tạo/sửa Tờ trình, Quyết định, luôn chạy ${PY} ${REPO}/scripts/xoa_dong_trong.py "<file vừa tạo>" "<file cuối>" để xoá các dòng bảng không có dữ liệu và dòng gói "(không có gói thầu này)" (giữ nguyên định dạng); gửi file cuối. Nếu cần tên trung gian thì để trong "02. Lam viec".`,
+    `ĐƠN VỊ THỰC HIỆN (Tờ trình Phần I, Phần II): lấy từ file Kết quả thẩm định (KQTD/Thông báo thẩm định) nhóm đã gửi; nếu file đó không ghi tên đơn vị thì lấy theo QĐ phê duyệt dự án (vd "Tổ chức tư vấn khảo sát, lập BCKTKT: ..."; cơ quan thẩm định nêu ở phần căn cứ). Không để trống cột này; ghi rõ trong tin trả lời lấy từ đâu.`,
+    `MỖI CHI PHÍ MỘT DÒNG: trong bảng Phần II (và Phần I) của Tờ trình, mỗi khoản chi phí (vd Chi phí hội đồng tư vấn, Chi phí giám sát) là một dòng riêng có STT, đơn vị thực hiện, giá trị riêng; không gộp nhiều khoản vào một ô bằng xuống dòng. Thiếu dòng thì nhân bản dòng mẫu (giữ định dạng) và đánh lại STT.`,
     `ĐẶT TÊN FILE: bản trả lần đầu KHÔNG có hậu tố fix (Ke hoach LCNT.xlsx, To trinh KHLCNT.docx, QD phe duyet KHLCNT.docx); chỉ các lần sửa sau mới thêm fix01, fix02... Không bao giờ ghi đè.`,
     `SỐ TỜ TRÌNH / SỐ QUYẾT ĐỊNH: mặc định để trống. Bất cứ lúc nào thành viên nhắn số tờ trình, số quyết định (hoặc ngày ký), tạo bản fixNN của file Tờ trình/Quyết định mới nhất, điền số đó vào đúng chỗ (và mọi chỗ khác dẫn chiếu tới số đó, ví dụ Quyết định căn cứ Tờ trình số ...), rồi gửi lại.`,
     `Biểu mẫu chuẩn của nhóm ở ${REPO}/bieu_mau/ (Ke hoach LCNT.xlsx, To trinh KHLCNT.docx, QD phe duyet KHLCNT.docx), chỉ đọc.`,
@@ -459,6 +461,8 @@ function startLenh(api) {
       fs.renameSync(p, `${LENH}/.xong/${f}`);
       if (q?.viec === "ok" && q.nguoi) { // giả lập một thành viên nhắn OK (chạy lại bước tiếp)
         handleKhlcnt(api, { type: GROUP, threadId: GROUP_ID, isSelf: false, data: { content: "OK", dName: q.nguoi } }).catch((e) => log("LENH OK ERR", e?.message));
+      } else if (q?.viec === "noi" && q.text) { // gửi một tin nhắn chữ vào nhóm (đi qua listener)
+        enqueue(() => say(api, q.text));
       } else if (q?.viec === "hoi_duyet" && meta(q.folder)?.buoc) { // gửi lại câu hỏi duyệt kèm file của bước hiện tại
         const b = meta(q.folder).buoc;
         enqueue(() => say(api, hoiDuyet(BUOC[b.ten].ten), [].concat(b.file).map((f) => `${DU_AN}/${q.folder}/${f}`)));
