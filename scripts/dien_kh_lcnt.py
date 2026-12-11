@@ -120,7 +120,7 @@ def main():
     l27_parts = [g("xd"), g("tb"), g("tn_coc"), g("ngung_dien"), g("nt_dien"), g("tn_dien"), g("vsmt")]
     cong_thuc = {
         "L27": "+".join(map(str, l27_parts)),
-        "E28": f"L27*(1+{fmt(tl1)}+{fmt(tl2)})",
+        "E28": f"L27*(1+{fmt(tl1)})",  # quy tắc 11/12: gói 01 không cộng dự phòng trượt giá
         "E30": f"{g('hsmt_tb')}+{g('hsmt_xd')}",
         "E32": f"{g('tdinh_hsmt')}+{g('tdinh_kq')}",
         "E40": f"{g('gs_tc')}+{g('gs_tb')}",
@@ -131,7 +131,7 @@ def main():
     c["E16"] = 0.0
     c["E22"] = 0.0
     c["L27"] = float(sum(l27_parts))
-    c["E28"] = c["L27"] * (1 + tl1 + tl2)
+    c["E28"] = c["L27"] * (1 + tl1)
     c["E30"] = float(g("hsmt_tb") + g("hsmt_xd"))
     c["E32"] = float(g("tdinh_hsmt") + g("tdinh_kq"))
     c["E40"] = float(g("gs_tc") + g("gs_tb"))
@@ -164,6 +164,13 @@ def main():
 
     for ref, x in nhap.items():
         xml = dat(xml, ref, val=x)
+    # D28: gói 01 chỉ cộng dự phòng khối lượng, không cộng dự phòng trượt giá (quy tắc 11/12/2026)
+    d28 = ("CP Thi công xây dựng, chi phí thiết bị, CP TN đầu cọc, CPTN điện, CP ngừng và cấp điện trở lại, "
+           "CP nghiệm thu đóng điện, CP vệ sinh MT đô  thị (Tại thành phố - trong đô thị) "
+           f"(đã bao gồm {fmt(round(tl1 * 100, 4)).replace('.', ',')}% chi phí dự phòng phát sinh)")
+    m28 = re.search(r'<c r="D28"([^>]*?)(/>|>(.*?)</c>)', xml, re.S)
+    a28 = re.sub(r'\s+t="[^"]*"', "", m28.group(1))
+    xml = xml[: m28.start()] + f'<c r="D28"{a28} t="inlineStr"><is><t xml:space="preserve">{d28}</t></is></c>' + xml[m28.end():]
     for ref, f in cong_thuc.items():
         xml = dat(xml, ref, f=f, val=c[ref])
     cu_f = {"E2": "SUM(E3:E18)", "E19": "SUM(E20:E25)", "E26": "E29+E31+E27+E33+E35+E37+E39", "E27": "E28", "E29": "E30",
@@ -193,8 +200,8 @@ def main():
         canh_bao.append("E25 (dự phòng còn lại) âm")
     if abs(c["E25"] - dp_con) > 2:
         canh_bao.append(f"E25 = {c['E25']:,.0f} khác Gdp − dự phòng gói 01 = {dp_con:,.0f}: có khoản bị sót hoặc tính trùng")
-    if abs(tl1 - 0.05) > 1e-9 or abs(tl2 - 0.0354) > 1e-9:
-        canh_bao.append(f"Tỷ lệ dự phòng TMDT là {tl1*100:g}% và {tl2*100:g}%, khác chữ trong ô D28 (5% và 3,54%): sửa lời ô D28")
+    if abs(tl1 - 0.05) > 1e-9:
+        canh_bao.append(f"Tỷ lệ dự phòng khối lượng TMDT là {tl1*100:g}%, khác chữ trong ô D28 (5%): sửa lời ô D28")
     if thieu:
         canh_bao.append("Không tìm thấy trong TMDT: " + ", ".join(thieu))
     print(json.dumps({"ok": True, "file": str(ra), "E42": c["E42"], "E43": c["E43"], "E25": c["E25"], "E28": c["E28"],
