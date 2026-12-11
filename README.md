@@ -1,6 +1,6 @@
 # khlcnt_2buoc
 
-Bot nhóm Zalo "QY_KHLCNT_2buoc": Claude hỗ trợ lập kế hoạch lựa chọn nhà thầu (KHLCNT) dự án 2 bước.
+Bot nhóm Zalo "268_QY_KHLCNT_2buoc": Claude hỗ trợ lập kế hoạch lựa chọn nhà thầu (KHLCNT) dự án 2 bước.
 Chạy chung phiên Zalo của bot `~/zalo-bot/listen.mjs` (gọi `handleKhlcnt` và `startKhlcnt` trong `zalo/nhom.mjs`).
 
 ## Lệnh trong nhóm

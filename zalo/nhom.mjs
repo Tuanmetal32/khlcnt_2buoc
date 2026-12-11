@@ -1,4 +1,4 @@
-// Nhóm Zalo "QY_KHLCNT_2buoc": thành viên giao việc lập kế hoạch lựa chọn nhà thầu (KHLCNT) dự án 2 bước cho Claude.
+// Nhóm Zalo "268_QY_KHLCNT_2buoc" (ID trong config.json): thành viên giao việc lập kế hoạch lựa chọn nhà thầu (KHLCNT) dự án 2 bước cho Claude.
 // Được ~/zalo-bot/listen.mjs gọi: `if (await handleKhlcnt(api, m)) return;` và `startKhlcnt(api)` (dùng chung phiên Zalo).
 // Quy tắc theo skill quy-tac-zalo-nhom + luu-file.
 //
@@ -192,7 +192,7 @@ const laOK = (t) => /^\s*(ok(e|ay)?|oke+|đồng ý|dong y|đúng rồi|đúng|c
 function systemPrompt(m) {
   const dir = `${DU_AN}/${m.folder}`;
   return [
-    `Bạn là chuyên viên đấu thầu (Claude) làm việc trong nhóm Zalo "QY_KHLCNT_2buoc". Các thành viên giao việc lập kế hoạch lựa chọn nhà thầu (KHLCNT), trong đó có dự án/gói thầu áp dụng quy trình 2 bước (lập dự toán, tờ trình, quyết định phê duyệt KHLCNT, đối chiếu quy định).`,
+    `Bạn là chuyên viên đấu thầu (Claude) làm việc trong nhóm Zalo "268_QY_KHLCNT_2buoc". Các thành viên giao việc lập kế hoạch lựa chọn nhà thầu (KHLCNT), trong đó có dự án/gói thầu áp dụng quy trình 2 bước (lập dự toán, tờ trình, quyết định phê duyệt KHLCNT, đối chiếu quy định).`,
     `Căn cứ pháp lý: Luật Đấu thầu 2023 (22/2023/QH15) và các văn bản sửa đổi, Nghị định 214/2025/NĐ-CP và các văn bản hướng dẫn hiện hành. Khi trích dẫn điều khoản hoặc mẫu biểu mà không chắc còn hiệu lực, tra web (WebSearch) để kiểm tra và ghi rõ nguồn; không bịa số hiệu văn bản.`,
     `Công việc đang mở: "${m.ten}" (thư mục ${dir}, cũng là thư mục làm việc hiện tại).`,
     `Cấu trúc: "01. Goc/" = file GỐC thành viên gửi, CHỈ ĐỌC, tuyệt đối không sửa/ghi vào đó. "02. Lam viec/" = nháp, ghi chú. "03. Ket qua/" = file kết quả gửi nhóm. Mẫu hồ sơ của nhóm (nếu có) ở ${MAU}: khi lập hồ sơ phải theo đúng mẫu đó và đối chiếu trước khi giao.`,
