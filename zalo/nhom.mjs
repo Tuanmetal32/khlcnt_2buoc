@@ -154,15 +154,20 @@ async function dienKhLcnt(api, folder, tenFile) {
     src = `${dir}/02. Lam viec/${tenFile.replace(/\.xls$/i, ".xlsx")}`;
     if (!fs.existsSync(src)) { await say(api, `⚠️ Không mở được file "${tenFile}" (định dạng .xls cũ). Bạn lưu lại dạng .xlsx rồi gửi giúp nhé.`); return; }
   }
+  const tenTMDT = /tmdt|tong ?muc|du toan/i.test(khongDau(tenFile));
+  if (tenTMDT) await say(api, `📥 Đã nhận file "${tenFile}" 👍 Claude sẽ lập file Kế hoạch LCNT.\n⏳ Bước 1: đang đọc Tổng mức đầu tư...`);
   const r = await runFill(src, dst);
-  if (r.code === 3) return; // không phải file TMDT
+  if (r.code === 3 && !tenTMDT) return; // không phải file TMDT
+  if (r.code === 3) r.j = { ok: true, E42: 0, tong_tmdt: 1, canh_bao: ["không có sheet tên \"Tổng mức đầu tư\", phải tự tìm sheet tổng hợp chi phí"] };
   // Mẫu TMDT khác bố cục quen thuộc (thiếu khoản, lệch tổng): để Claude điền tay bằng sua_o.py, giữ định dạng mẫu
   if (r.j?.ok && (Math.abs(r.j.E42 - r.j.tong_tmdt) > 1 || r.j.canh_bao.some((x) => /Không tìm thấy|lệch|sót|âm/.test(x)))) {
     try { fs.renameSync(dst, `${dir}/02. Lam viec/${path.basename(dst, ".xlsx")} (tu dong, khong dung).xlsx`); } catch {}
-    const prompt = `[Claude bot]: Nhóm vừa gửi file Tổng mức đầu tư "${tenFile}" (bản đọc được: ${path.relative(dir, src)}), nhưng bố cục khác mẫu quen thuộc nên bộ điền tự động không dùng được (${r.j.canh_bao.join("; ")}). Hãy tự đọc sheet "Tổng mức đầu tư" (đọc bằng doc_o.py; giá trị sau thuế có thể nằm ở cột khác cột H) và điền KH LCNT bằng sua_o.py từ biểu mẫu ${REPO}/bieu_mau/Ke hoach LCNT.xlsx ra "03. Ket qua/${path.basename(dst)}": Phần I = việc đã thực hiện (khảo sát, lập/thẩm tra BCNCKT hoặc BCKTKT, phí thẩm định...), Phần II = QLDA, hội đồng tư vấn, thẩm tra quyết toán, dự phòng còn lại (E25 = tổng TMĐT trừ các khoản khác), Phần III = các gói thầu (gói 01 = xây dựng + thiết bị + các chi phí đi kèm thi công, chỉ nhân hệ số dự phòng khối lượng phát sinh lấy từ TMĐT, KHÔNG cộng dự phòng trượt giá; các gói tư vấn: lập HSMT/đánh giá HSDT, thẩm định HSMT+KQLCNT, kiểm toán, giám sát, bảo hiểm...). Sửa nhãn cột D cho đúng nội dung, xoá trắng dòng không dùng, gói không có ghi "(không có gói thầu này)" và 0. Mỗi khoản TMĐT phải được phân bổ đúng một lần; kiểm tra E42 = tổng TMĐT, E43 = số làm tròn, E25 >= 0 và = Gdp - dự phòng gói 01. Gửi 1 file bằng GUI_FILE.`;
+    await say(api, "⏳ Bước 2: TMĐT khác bố cục quen thuộc, Claude đang đọc kỹ và điền Kế hoạch LCNT (mất vài phút)...");
+    const prompt = `[Claude bot]: Nhóm vừa gửi file Tổng mức đầu tư "${tenFile}" (bản đọc được: ${path.relative(dir, src)}), nhưng bố cục khác mẫu quen thuộc nên bộ điền tự động không dùng được (${r.j.canh_bao.join("; ")}). Hãy tự tìm và đọc sheet tổng hợp TMĐT (thường tên "Tổng mức đầu tư" hoặc "Tong hop"; đọc bằng doc_o.py; giá trị sau thuế có thể nằm ở cột khác cột H; nếu là dự toán điều chỉnh thì lấy cột giá trị điều chỉnh sau thuế). Kiểm tra cả các dòng tổng trong TMĐT có cộng trùng/cộng thiếu không và nêu trong câu trả lời và điền KH LCNT bằng sua_o.py từ biểu mẫu ${REPO}/bieu_mau/Ke hoach LCNT.xlsx ra "03. Ket qua/${path.basename(dst)}": Phần I = việc đã thực hiện (khảo sát, lập/thẩm tra BCNCKT hoặc BCKTKT, phí thẩm định...), Phần II = QLDA, hội đồng tư vấn, thẩm tra quyết toán, dự phòng còn lại (E25 = tổng TMĐT trừ các khoản khác), Phần III = các gói thầu (gói 01 = xây dựng + thiết bị + các chi phí đi kèm thi công, chỉ nhân hệ số dự phòng khối lượng phát sinh lấy từ TMĐT, KHÔNG cộng dự phòng trượt giá; các gói tư vấn: lập HSMT/đánh giá HSDT, thẩm định HSMT+KQLCNT, kiểm toán, giám sát, bảo hiểm...). Sửa nhãn cột D cho đúng nội dung, xoá trắng dòng không dùng, gói không có ghi "(không có gói thầu này)" và 0. Mỗi khoản TMĐT phải được phân bổ đúng một lần; kiểm tra E42 = tổng TMĐT, E43 = số làm tròn, E25 >= 0 và = Gdp - dự phòng gói 01. Gửi 1 file bằng GUI_FILE.`;
     enqueue(() => work(api, folder, "Claude bot", `Điền KH LCNT từ ${tenFile}`, false, { prompt, buoc: "kh_lcnt" }));
     return;
   }
+  if (r.j?.ok && !r.j.canh_bao.length) await say(api, "⏳ Bước 2: đang điền Kế hoạch LCNT...");
   if (!r.j?.ok) { await say(api, `⚠️ Không điền được Kế hoạch LCNT từ "${tenFile}": ${r.err || "lỗi không rõ"}`); return; }
   const j = r.j, g = j.goi;
   const m = meta(folder); m.viec.push({ t: now(), nguoi: "Claude", yeuCau: `Điền KH LCNT từ ${tenFile}`, trangThai: j.canh_bao.length ? "xong, cần kiểm tra" : "xong" }); saveMeta(folder, m);
